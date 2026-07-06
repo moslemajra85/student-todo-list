@@ -15,6 +15,10 @@ function addTodo(todoText) {
   const icon = document.createElement("i");
   icon.classList.add("fa-solid", "fa-circle-xmark");
 
+  icon.addEventListener("click", () => {
+    item.remove()
+  });
+
   // append span and the icon into li
   item.appendChild(span);
   item.appendChild(icon);
@@ -44,3 +48,5 @@ btn.addEventListener("click", () => {
     return;
   }
 });
+
+ 
