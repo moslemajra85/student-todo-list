@@ -11,12 +11,20 @@ function addTodo(todoText) {
   const span = document.createElement("span");
   span.textContent = todoText;
 
+  span.addEventListener("click", () => {
+    if (span.classList.contains("completed")) {
+      span.classList.remove("completed");
+    } else {
+      span.classList.add("completed");
+    }
+  });
+
   // create icon
   const icon = document.createElement("i");
   icon.classList.add("fa-solid", "fa-circle-xmark");
 
   icon.addEventListener("click", () => {
-    item.remove()
+    item.remove();
   });
 
   // append span and the icon into li
@@ -48,5 +56,3 @@ btn.addEventListener("click", () => {
     return;
   }
 });
-
- 

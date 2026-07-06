@@ -60,3 +60,9 @@ i {
     font-size: 30px;
     cursor: pointer;
 }
+
+.completed {
+
+  text-decoration: line-through;
+  text-decoration-color: red;
+}
