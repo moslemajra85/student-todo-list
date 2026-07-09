@@ -2,39 +2,58 @@ const input = document.getElementById("addInput");
 const btn = document.getElementById("addBtn");
 const list = document.getElementById("todos");
 
+let todos = [];
+let id = 1;
+("Buy a  Milk");
 function addTodo(todoText) {
-  // create li element
-  const item = document.createElement("li");
-  item.className = "item";
+  const newTodo = {
+    id: id,
+    content: todoText,
+    completetd: false,
+  };
 
-  //create span element
-  const span = document.createElement("span");
-  span.textContent = todoText;
+  id++; //id = id +1
 
-  span.addEventListener("click", () => {
-    if (span.classList.contains("completed")) {
-      span.classList.remove("completed");
-    } else {
-      span.classList.add("completed");
-    }
-  });
+  todos.push(newTodo);
 
-  // create icon
-  const icon = document.createElement("i");
-  icon.classList.add("fa-solid", "fa-circle-xmark");
-
-  icon.addEventListener("click", () => {
-    item.remove();
-  });
-
-  // append span and the icon into li
-  item.appendChild(span);
-  item.appendChild(icon);
-
-  // append the newly created item to the todos list
-  list.appendChild(item);
+  renderTodos();
 
   input.value = "";
+}
+
+function removeTodo(todoId) {
+  todos = todos.filter((todo) => todo.id !== todoId);
+  renderTodos();
+}
+
+function renderTodos() {
+  list.innerHTML = "";
+
+  todos.forEach((todo) => {
+    const item = document.createElement("li");
+    item.class = item;
+
+    // create span
+    const span = document.createElement("span");
+    span.textContent = todo.content;
+
+    // create icon
+    const icon = document.createElement("i");
+    icon.classList.add("fa-solid");
+    icon.classList.add("fa-circle-xmark");
+
+    // append the icon  and the span inside the li
+    item.appendChild(span);
+    item.appendChild(icon);
+
+    icon.addEventListener("click", () => {
+      item.remove();
+      removeTodo(todo.id);
+    });
+    // append the item to the list
+
+    list.appendChild(item);
+  });
 }
 
 function cleanUpText(text) {
@@ -55,4 +74,5 @@ btn.addEventListener("click", () => {
   } else {
     return;
   }
+  console.log(todos);
 });
