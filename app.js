@@ -1,6 +1,9 @@
 const input = document.getElementById("addInput");
 const btn = document.getElementById("addBtn");
 const list = document.getElementById("todos");
+const allBtn = document.getElementById("all");
+const activeBtn = document.getElementById("active");
+const completeBtn = document.getElementById("complete");
 
 let todos = [];
 let id = 1;
@@ -9,33 +12,62 @@ function addTodo(todoText) {
   const newTodo = {
     id: id,
     content: todoText,
-    completetd: false,
+    completed: false,
   };
 
   id++; //id = id +1
 
   todos.push(newTodo);
 
-  renderTodos();
+  renderTodos(todos);
 
   input.value = "";
 }
 
 function removeTodo(todoId) {
   todos = todos.filter((todo) => todo.id !== todoId);
-  renderTodos();
+  renderTodos(todos);
 }
 
-function renderTodos() {
+function toggleTodo(todoId) {
+  const todo = todos.find((todo) => todo.id === todoId);
+  if (todo === undefined) {
+    return;
+  }
+
+  todo.completed = !todo.completed;
+  renderTodos(todos);
+}
+
+function filterBy(criteria, data) {
+  return data.filter(criteria);
+}
+
+function selectFilter(selectedButton) {
+  [allBtn, activeBtn, completeBtn].forEach((button) => {
+    button.classList.toggle("selected", button === selectedButton);
+  });
+}
+
+function renderTodos(itemsToRender) {
   list.innerHTML = "";
 
-  todos.forEach((todo) => {
+  itemsToRender.forEach((todo) => {
     const item = document.createElement("li");
-    item.class = item;
+    item.classList.add("item");
 
     // create span
     const span = document.createElement("span");
     span.textContent = todo.content;
+
+    if (todo.completed) {
+      // show a line through
+      span.classList.add("completed");
+    }
+
+    span.addEventListener("click", () => {
+      toggleTodo(todo.id);
+    });
 
     // create icon
     const icon = document.createElement("i");
@@ -75,4 +107,21 @@ btn.addEventListener("click", () => {
     return;
   }
   console.log(todos);
+});
+
+activeBtn.addEventListener("click", () => {
+  const filtered = filterBy((todo) => todo.completed === false, todos);
+  renderTodos(filtered);
+  selectFilter(activeBtn);
+});
+
+completeBtn.addEventListener("click", () => {
+  const filtered = filterBy((todo) => todo.completed === true, todos);
+  renderTodos(filtered);
+  selectFilter(completeBtn);
+});
+
+allBtn.addEventListener("click", () => {
+  renderTodos(todos);
+  selectFilter(allBtn);
 });

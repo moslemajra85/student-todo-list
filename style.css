@@ -14,6 +14,50 @@
   border-radius: 8px;
 }
 
+.filters {
+  display: inline-flex;
+  gap: 6px;
+  margin-bottom: 18px;
+  padding: 5px;
+  border: 1px solid rgb(248, 207, 216);
+  border-radius: 12px;
+  background-color: rgb(255, 246, 248);
+}
+
+.filter-btn {
+  min-width: 76px;
+  padding: 9px 16px;
+  border: 0;
+  border-radius: 8px;
+  background-color: transparent;
+  color: rgb(151, 105, 115);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.filter-btn:hover {
+  background-color: rgb(250, 224, 230);
+  color: rgb(120, 75, 85);
+  transform: translateY(-1px);
+}
+
+.filter-btn:focus-visible {
+  outline: 3px solid rgba(241, 178, 192, 0.4);
+  outline-offset: 2px;
+}
+
+.filter-btn.selected {
+  background-color: rgb(241, 178, 192);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(189, 105, 124, 0.25);
+}
+
 #addInput {
   padding: 12px;
   width: 80%;
