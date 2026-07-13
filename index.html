@@ -3,29 +3,64 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"
-      integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
+    <meta
+      name="description"
+      content="A small, accessible task manager used to teach state-driven JavaScript interfaces."
     />
     <link rel="stylesheet" href="style.css" />
-    <title>Todo App</title>
+    <title>Study List | A state-driven JavaScript demo</title>
   </head>
   <body>
-    <div class="wrapper">
-      <div class="filters" role="group" aria-label="Filter todos">
-        <button class="filter-btn selected" id="all" type="button">All</button>
-        <button class="filter-btn" id="active" type="button">Active</button>
-        <button class="filter-btn" id="complete" type="button">Done</button>
-      </div>
-      <div class="addTodo">
-        <input type="text" id="addInput" />
-        <button id="addBtn">Add</button>
-      </div>
-      <ul id="todos"></ul>
-    </div>
+    <main class="app-shell">
+      <section class="todo-card" aria-labelledby="page-title">
+        <header class="app-header">
+          <p class="eyebrow">Vanilla JavaScript · Teaching demo</p>
+          <h1 id="page-title">Study List</h1>
+          <p class="intro">
+            Keep today’s work small and visible. Tasks are saved in this browser.
+          </p>
+        </header>
+
+        <form class="add-todo" id="todoForm">
+          <label for="addInput">What do you need to study?</label>
+          <div class="input-row">
+            <input
+              id="addInput"
+              name="todo"
+              type="text"
+              maxlength="120"
+              placeholder="Example: Review array methods"
+              autocomplete="off"
+              required
+            />
+            <button class="primary-button" type="submit">Add task</button>
+          </div>
+        </form>
+
+        <div class="toolbar">
+          <div class="filters" role="group" aria-label="Filter tasks">
+            <button class="filter-button selected" data-filter="all" type="button" aria-pressed="true">
+              All
+            </button>
+            <button class="filter-button" data-filter="active" type="button" aria-pressed="false">
+              Active
+            </button>
+            <button class="filter-button" data-filter="completed" type="button" aria-pressed="false">
+              Done
+            </button>
+          </div>
+          <p class="task-count" id="taskCount" aria-live="polite"></p>
+        </div>
+
+        <ul class="todo-list" id="todos" aria-label="Study tasks"></ul>
+        <p class="empty-state" id="emptyState">No tasks yet. Add one above to get started.</p>
+
+        <div class="list-footer">
+          <p id="statusMessage" class="sr-only" aria-live="polite"></p>
+          <button class="text-button" id="clearCompleted" type="button">Clear completed</button>
+        </div>
+      </section>
+    </main>
     <script src="app.js"></script>
   </body>
 </html>

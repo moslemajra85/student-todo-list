@@ -1,127 +1,152 @@
-const input = document.getElementById("addInput");
-const btn = document.getElementById("addBtn");
-const list = document.getElementById("todos");
-const allBtn = document.getElementById("all");
-const activeBtn = document.getElementById("active");
-const completeBtn = document.getElementById("complete");
+const STORAGE_KEY = "student-todo-list.tasks";
 
-let todos = [];
-let id = 1;
-("Buy a  Milk");
-function addTodo(todoText) {
-  const newTodo = {
-    id: id,
-    content: todoText,
-    completed: false,
-  };
+const form = document.querySelector("#todoForm");
+const input = document.querySelector("#addInput");
+const list = document.querySelector("#todos");
+const taskCount = document.querySelector("#taskCount");
+const emptyState = document.querySelector("#emptyState");
+const statusMessage = document.querySelector("#statusMessage");
+const clearCompletedButton = document.querySelector("#clearCompleted");
+const filterButtons = [...document.querySelectorAll("[data-filter]")];
 
-  id++; //id = id +1
+let todos = loadTodos();
+let currentFilter = "all";
 
-  todos.push(newTodo);
-
-  renderTodos(todos);
-
-  input.value = "";
+function loadTodos() {
+  try {
+    const savedTodos = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    return Array.isArray(savedTodos) ? savedTodos : [];
+  } catch {
+    return [];
+  }
 }
 
-function removeTodo(todoId) {
-  todos = todos.filter((todo) => todo.id !== todoId);
-  renderTodos(todos);
+function saveTodos() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
+}
+
+function createTodo(text) {
+  return {
+    id: crypto.randomUUID(),
+    text: text.trim(),
+    completed: false,
+  };
+}
+
+function getVisibleTodos() {
+  if (currentFilter === "active") {
+    return todos.filter((todo) => !todo.completed);
+  }
+
+  if (currentFilter === "completed") {
+    return todos.filter((todo) => todo.completed);
+  }
+
+  return todos;
+}
+
+function updateTodos(nextTodos, announcement) {
+  todos = nextTodos;
+  saveTodos();
+  render();
+  statusMessage.textContent = announcement;
+}
+
+function renderTodo(todo) {
+  const item = document.createElement("li");
+  item.className = "todo-item";
+
+  const label = document.createElement("label");
+  label.className = "todo-label";
+
+  const checkbox = document.createElement("input");
+  checkbox.className = "todo-checkbox";
+  checkbox.type = "checkbox";
+  checkbox.checked = todo.completed;
+  checkbox.addEventListener("change", () => toggleTodo(todo.id));
+
+  const text = document.createElement("span");
+  text.className = "todo-text";
+  text.textContent = todo.text;
+
+  const removeButton = document.createElement("button");
+  removeButton.className = "delete-button";
+  removeButton.type = "button";
+  removeButton.setAttribute("aria-label", `Delete ${todo.text}`);
+  removeButton.textContent = "Delete";
+  removeButton.addEventListener("click", () => removeTodo(todo.id));
+
+  label.append(checkbox, text);
+  item.append(label, removeButton);
+  return item;
+}
+
+function render() {
+  const visibleTodos = getVisibleTodos();
+  list.replaceChildren(...visibleTodos.map(renderTodo));
+
+  const activeCount = todos.filter((todo) => !todo.completed).length;
+  taskCount.textContent = `${activeCount} ${activeCount === 1 ? "task" : "tasks"} left`;
+  emptyState.hidden = visibleTodos.length > 0;
+  clearCompletedButton.hidden = !todos.some((todo) => todo.completed);
+
+  filterButtons.forEach((button) => {
+    const selected = button.dataset.filter === currentFilter;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-pressed", String(selected));
+  });
+}
+
+function addTodo(text) {
+  const todo = createTodo(text);
+  updateTodos([...todos, todo], `Added ${todo.text}`);
 }
 
 function toggleTodo(todoId) {
-  const todo = todos.find((todo) => todo.id === todoId);
-  if (todo === undefined) {
-    return;
-  }
-
-  todo.completed = !todo.completed;
-  renderTodos(todos);
-}
-
-function filterBy(criteria, data) {
-  return data.filter(criteria);
-}
-
-function selectFilter(selectedButton) {
-  [allBtn, activeBtn, completeBtn].forEach((button) => {
-    button.classList.toggle("selected", button === selectedButton);
+  let changedTodo;
+  const nextTodos = todos.map((todo) => {
+    if (todo.id !== todoId) return todo;
+    changedTodo = { ...todo, completed: !todo.completed };
+    return changedTodo;
   });
+
+  if (!changedTodo) return;
+  const action = changedTodo.completed ? "Completed" : "Reopened";
+  updateTodos(nextTodos, `${action} ${changedTodo.text}`);
 }
 
-function renderTodos(itemsToRender) {
-  list.innerHTML = "";
+function removeTodo(todoId) {
+  const todo = todos.find((item) => item.id === todoId);
+  if (!todo) return;
+  updateTodos(
+    todos.filter((item) => item.id !== todoId),
+    `Deleted ${todo.text}`,
+  );
+}
 
-  itemsToRender.forEach((todo) => {
-    const item = document.createElement("li");
-    item.classList.add("item");
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
 
-    // create span
-    const span = document.createElement("span");
-    span.textContent = todo.content;
+  addTodo(text);
+  form.reset();
+  input.focus();
+});
 
-    if (todo.completed) {
-      // show a line through
-      span.classList.add("completed");
-    }
-
-    span.addEventListener("click", () => {
-      toggleTodo(todo.id);
-    });
-
-    // create icon
-    const icon = document.createElement("i");
-    icon.classList.add("fa-solid");
-    icon.classList.add("fa-circle-xmark");
-
-    // append the icon  and the span inside the li
-    item.appendChild(span);
-    item.appendChild(icon);
-
-    icon.addEventListener("click", () => {
-      item.remove();
-      removeTodo(todo.id);
-    });
-    // append the item to the list
-
-    list.appendChild(item);
+filterButtons.forEach((button) => {
+  button.addEventListener("click", () => {
+    currentFilter = button.dataset.filter;
+    render();
   });
-}
-
-function cleanUpText(text) {
-  return text.trim();
-}
-
-function isValid(text) {
-  if (text === "") return false;
-  else {
-    return true;
-  }
-}
-
-btn.addEventListener("click", () => {
-  if (isValid(input.value)) {
-    const text = cleanUpText(input.value);
-    addTodo(text);
-  } else {
-    return;
-  }
-  console.log(todos);
 });
 
-activeBtn.addEventListener("click", () => {
-  const filtered = filterBy((todo) => todo.completed === false, todos);
-  renderTodos(filtered);
-  selectFilter(activeBtn);
+clearCompletedButton.addEventListener("click", () => {
+  const completedCount = todos.filter((todo) => todo.completed).length;
+  updateTodos(
+    todos.filter((todo) => !todo.completed),
+    `Cleared ${completedCount} completed ${completedCount === 1 ? "task" : "tasks"}`,
+  );
 });
 
-completeBtn.addEventListener("click", () => {
-  const filtered = filterBy((todo) => todo.completed === true, todos);
-  renderTodos(filtered);
-  selectFilter(completeBtn);
-});
-
-allBtn.addEventListener("click", () => {
-  renderTodos(todos);
-  selectFilter(allBtn);
-});
+render();
